@@ -10,10 +10,6 @@ protocol EmailsScreenProtocol: LoadingViewProtocol {
 
 @MainActor
 extension EmailsScreenProtocol {
-    var canAddNewEmail: Bool {
-        !newEmail.isEmpty
-    }
-
     func loadEmails() async {
         emails.removeAll()
         var page: Int32 = 0

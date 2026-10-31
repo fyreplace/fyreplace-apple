@@ -6,7 +6,6 @@ struct MainScene: Scene {
 
         WindowGroup {
             EnvironmentView(eventBus: eventBus)
-                .handlesExternalEvents(preferring: [], allowing: ["*"])
         }
         .handlesExternalEvents(matching: ["*"])
         .commands {

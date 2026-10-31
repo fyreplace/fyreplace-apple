@@ -12,7 +12,7 @@ enum Destination: String, Identifiable {
     case register
 
     var id: String {
-        .init(reflecting: self)
+        rawValue
     }
 
     var parent: Destination? {
