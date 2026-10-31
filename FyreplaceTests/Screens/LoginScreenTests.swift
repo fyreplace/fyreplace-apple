@@ -63,7 +63,7 @@ struct LoginScreenTests {
     }
 
     @Test("Random code must have correct length")
-    func randomCodeMustHaveCorrentLength() async {
+    func randomCodeMustHaveCorrectLength() async {
         let screen = FakeScreen(eventBus: .init(), api: .fake())
         screen.identifier = FakeClient.goodUsername
         screen.isWaitingForRandomCode = true

@@ -247,7 +247,7 @@ extension FakeClient {
 // MARK: Tokens
 
 extension FakeClient {
-    static let goodIdentifers = [goodUsername, goodEmail]
+    static let goodIdentifiers = [goodUsername, goodEmail]
     static let badSecret = "nopenope"
     static let goodSecret = "abcd1234"
     static let badToken = "bad-token"
@@ -257,7 +257,7 @@ extension FakeClient {
         -> Operations.createNewToken.Output
     {
         return switch input.body {
-        case .json(let json) where Self.goodIdentifers.contains(json.identifier):
+        case .json(let json) where Self.goodIdentifiers.contains(json.identifier):
             .ok(.init())
 
         case .json(let json) where json.identifier == Self.passwordUsername:
@@ -273,7 +273,7 @@ extension FakeClient {
     {
         return switch input.body {
         case .json(let json)
-        where Self.goodIdentifers.contains(json.identifier) && json.secret == Self.goodSecret:
+        where Self.goodIdentifiers.contains(json.identifier) && json.secret == Self.goodSecret:
             .created(.init(body: .plainText(.init(stringLiteral: Self.goodToken))))
 
         case .json:
