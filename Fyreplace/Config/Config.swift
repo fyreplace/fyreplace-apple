@@ -9,13 +9,13 @@ struct Config {
     let sentry: Sentry
 
     init(from bundle: Bundle) {
-        let data = bundle.infoDictionary!
+        let data = required(bundle.infoDictionary, "Info.plist")
         version = .init(
-            build: data.string("CFBundleVersion")!,
-            marketing: data.string("CFBundleShortVersionString")!
+            build: required(data.string("CFBundleVersion"), "CFBundleVersion"),
+            marketing: required(data.string("CFBundleShortVersionString"), "CFBundleShortVersionString")
         )
-        app = .init(data.dictionary("App")!)
-        sentry = .init(data.dictionary("Sentry")!)
+        app = .init(required(data.dictionary("App"), "App"))
+        sentry = .init(required(data.dictionary("Sentry"), "Sentry"))
     }
 
     struct Version {
@@ -37,9 +37,9 @@ struct Config {
         let api: Api
 
         init(_ data: [String: Any]) {
-            name = data.string("Name")!
-            info = .init(data.dictionary("Info")!)
-            api = .init(data.dictionary("Api")!)
+            name = required(data.string("Name"), "App.Name")
+            info = .init(required(data.dictionary("Info"), "App.Info"))
+            api = .init(required(data.dictionary("Api"), "App.Api"))
         }
 
         struct Info {
@@ -49,10 +49,10 @@ struct Config {
             let sourceCode: URL
 
             init(_ data: [String: Any]) {
-                website = data.url("Website")!
-                termsOfService = data.url("TermsOfService")!
-                privacyPolicy = data.url("PrivacyPolicy")!
-                sourceCode = data.url("SourceCode")!
+                website = required(data.url("Website"), "App.Info.Website")
+                termsOfService = required(data.url("TermsOfService"), "App.Info.TermsOfService")
+                privacyPolicy = required(data.url("PrivacyPolicy"), "App.Info.PrivacyPolicy")
+                sourceCode = required(data.url("SourceCode"), "App.Info.SourceCode")
             }
         }
 
@@ -62,9 +62,9 @@ struct Config {
             let local: URL
 
             init(_ data: [String: Any]) {
-                main = data.url("Main")!
-                dev = data.url("Dev")!
-                local = data.url("Local")!
+                main = required(data.url("Main"), "App.Api.Main")
+                dev = required(data.url("Dev"), "App.Api.Dev")
+                local = required(data.url("Local"), "App.Api.Local")
             }
 
             func url(for environment: ServerEnvironment) -> URL {
@@ -120,6 +120,18 @@ extension [String: Any] {
     fileprivate func dictionary(_ key: String) -> [String: Any]? {
         return self[key] as? [String: Any]
     }
+}
+
+private func required<T>(
+    _ value: T?,
+    _ key: String,
+    file: StaticString = #fileID,
+    line: UInt = #line
+) -> T {
+    guard let value else {
+        preconditionFailure("Missing required configuration value: \(key)", file: file, line: line)
+    }
+    return value
 }
 
 private struct ConfigEnvironmentKey: EnvironmentKey {
