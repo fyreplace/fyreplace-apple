@@ -12,12 +12,13 @@ class LinkTextView: UITextView {
 }
 
 extension LinkTextView: UITextViewDelegate {
-    func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
+    func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
+        guard case .link(let url) = textItem.content else { return defaultAction }
         let hostsString = Bundle.main.infoDictionary!["FPLinkHosts"] as! String
         let hosts: [String?] = hostsString.split(separator: ";").map { String($0) }
-        guard (URL.scheme == "https" && hosts.contains(URL.host)) || URL.scheme == "fyreplace"
-        else { return true }
-        UIApplication.shared.open(url: URL)
-        return false
+        guard (url.scheme == "https" && hosts.contains(url.host)) || url.scheme == "fyreplace"
+        else { return defaultAction }
+        UIApplication.shared.open(url: url)
+        return nil
     }
 }
