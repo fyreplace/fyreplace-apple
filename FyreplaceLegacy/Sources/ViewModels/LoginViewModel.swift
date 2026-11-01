@@ -36,19 +36,31 @@ class LoginViewModel: ViewModel {
             $0.email = email
             $0.username = username
         }
-        let response = accountService.create(request).response
-        response.whenSuccess { _ in self.delegate?.loginViewModel(self, didRegisterWithEmail: self.email, andUsername: self.username) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
-        response.whenComplete { _ in self.isLoading = false }
+        Task { [weak self] in
+            guard let self else { return }
+            defer { isLoading = false }
+            do {
+                _ = try await accountService.create(request)
+                delegate?.loginViewModel(self, didRegisterWithEmail: email, andUsername: username)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func login() {
         isLoading = true
         let request = FPEmail.with { $0.email = email }
-        let response = accountService.sendConnectionEmail(request).response
-        response.whenSuccess { _ in self.delegate?.loginViewModel(self, didLoginWithPassword: false) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
-        response.whenComplete { _ in self.isLoading = false }
+        Task { [weak self] in
+            guard let self else { return }
+            defer { isLoading = false }
+            do {
+                _ = try await accountService.sendConnectionEmail(request)
+                delegate?.loginViewModel(self, didLoginWithPassword: false)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func login(with password: String) {
@@ -58,10 +70,16 @@ class LoginViewModel: ViewModel {
             $0.password = password
             $0.client = .default
         }
-        let response = accountService.connect(request).response
-        response.whenSuccess { self.onPasswordLogin(token: $0.token) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
-        response.whenComplete { _ in self.isLoading = false }
+        Task { [weak self] in
+            guard let self else { return }
+            defer { isLoading = false }
+            do {
+                let token = try await accountService.connect(request)
+                onPasswordLogin(token: token.token)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     private func onPasswordLogin(token: String) {

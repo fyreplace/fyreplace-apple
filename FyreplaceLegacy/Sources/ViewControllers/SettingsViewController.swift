@@ -1,5 +1,5 @@
 import Combine
-import GRPC
+import GRPCCore
 import SDWebImage
 import SwiftProtobuf
 import UIKit
@@ -327,7 +327,7 @@ extension SettingsViewController: SettingsViewModelDelegate {
     }
 
     func viewModel(_ viewModel: ViewModel, errorKeyForCode code: Int, withMessage message: String?) -> String? {
-        switch GRPCStatus.Code(rawValue: code)! {
+        switch Status.Code(rawValue: code)! {
         case .alreadyExists:
             return "Login.Error.EmailAlreadyExists"
 

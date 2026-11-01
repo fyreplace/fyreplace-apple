@@ -22,9 +22,15 @@ class BioViewModel: ViewModel, TextInputViewModel {
     func updateBio() {
         isLoading = true
         let request = FPBio.with { $0.bio = bio }
-        let response = userService.updateBio(request).response
-        response.whenSuccess { _ in self.delegate?.bioViewModel(self, didUpdateBio: self.bio) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await userService.updateBio(request)
+                delegate?.bioViewModel(self, didUpdateBio: bio)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     private func onError(_ error: Error) {

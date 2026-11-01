@@ -1,5 +1,5 @@
 import Combine
-import GRPC
+import GRPCCore
 import SDWebImage
 import UIKit
 
@@ -433,7 +433,7 @@ extension PostViewController: PostViewModelDelegate {
         guard !errored else { return nil }
         errored = true
 
-        switch GRPCStatus.Code(rawValue: code)! {
+        switch Status.Code(rawValue: code)! {
         case .notFound:
             NotificationCenter.default.post(name: FPPost.wasNotFoundNotification, object: self)
             return "Post.Error.NotFound"

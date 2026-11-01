@@ -1,15 +1,16 @@
 import Combine
-import GRPC
+import GRPCCore
+import GRPCNIOTransportHTTP2
 import UIKit
 
 class ViewModel: NSObject {
     static let rpc = Rpc()
-    var accountService: FPAccountServiceNIOClient!
-    var userService: FPUserServiceNIOClient!
-    var postService: FPPostServiceNIOClient!
-    var chapterService: FPChapterServiceNIOClient!
-    var commentService: FPCommentServiceNIOClient!
-    var notificationService: FPNotificationServiceNIOClient!
+    var accountService: FPAccountService.Client<HTTP2ClientTransport.Posix>!
+    var userService: FPUserService.Client<HTTP2ClientTransport.Posix>!
+    var postService: FPPostService.Client<HTTP2ClientTransport.Posix>!
+    var chapterService: FPChapterService.Client<HTTP2ClientTransport.Posix>!
+    var commentService: FPCommentService.Client<HTTP2ClientTransport.Posix>!
+    var notificationService: FPNotificationService.Client<HTTP2ClientTransport.Posix>!
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -27,12 +28,12 @@ class ViewModel: NSObject {
     }
 
     private func setupServices() {
-        accountService = FPAccountServiceNIOClient(channel: Self.rpc.channel, interceptors: AccountServiceClientInterceptorFactory())
-        userService = FPUserServiceNIOClient(channel: Self.rpc.channel, interceptors: UserServiceClientInterceptorFactory())
-        postService = FPPostServiceNIOClient(channel: Self.rpc.channel, interceptors: PostServiceClientInterceptorFactory())
-        chapterService = FPChapterServiceNIOClient(channel: Self.rpc.channel, interceptors: ChapterServiceClientInterceptorFactory())
-        commentService = FPCommentServiceNIOClient(channel: Self.rpc.channel, interceptors: CommentServiceClientInterceptorFactory())
-        notificationService = FPNotificationServiceNIOClient(channel: Self.rpc.channel, interceptors: NotificationServiceClientInterceptorFactory())
+        accountService = FPAccountService.Client(wrapping: Self.rpc.client)
+        userService = FPUserService.Client(wrapping: Self.rpc.client)
+        postService = FPPostService.Client(wrapping: Self.rpc.client)
+        chapterService = FPChapterService.Client(wrapping: Self.rpc.client)
+        commentService = FPCommentService.Client(wrapping: Self.rpc.client)
+        notificationService = FPNotificationService.Client(wrapping: Self.rpc.client)
     }
 }
 
@@ -50,7 +51,7 @@ extension ViewModelDelegate {
 
     private func onFailure(viewModel: ViewModel, error: Error, canAutoDisconnect autoDisconnect: Bool) {
         let key: String?
-        guard let status = error as? GRPCStatus else {
+        guard let status = error as? RPCError else {
             return presentBasicAlert(text: "Error", feedback: .error)
         }
 

@@ -1,4 +1,4 @@
-import GRPC
+import GRPCCore
 import Combine
 import UIKit
 
@@ -304,7 +304,7 @@ extension DraftViewController: DraftViewModelDelegate {
     func draftViewModel(_ viewModel: DraftViewModel, didMoveChapterFromPosition fromPosition: Int, toPosition: Int, inside id: Data) {}
 
     func viewModel(_ viewModel: ViewModel, errorKeyForCode code: Int, withMessage message: String?) -> String? {
-        switch GRPCStatus.Code(rawValue: code)! {
+        switch Status.Code(rawValue: code)! {
         case .invalidArgument:
             switch message {
             case "payload_too_large":

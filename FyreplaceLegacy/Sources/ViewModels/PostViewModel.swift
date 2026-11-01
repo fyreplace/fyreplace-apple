@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import GRPCNIOTransportHTTP2
 
 class PostViewModel: ViewModel {
     @IBOutlet
@@ -8,7 +9,7 @@ class PostViewModel: ViewModel {
     @Published
     var post = FPPost()
 
-    private lazy var commentLister = ItemRandomAccessLister<FPComment, FPComments, FPCommentServiceNIOClient>(
+    private lazy var commentLister = ItemRandomAccessLister<FPComment, FPComments, FPCommentService.Client<HTTP2ClientTransport.Posix>>(
         delegatingTo: delegate,
         using: self.commentService,
         contextId: post.id
@@ -17,9 +18,14 @@ class PostViewModel: ViewModel {
 
     func retrieve(id: Data) {
         let request = FPId.with { $0.id = id }
-        let response = postService.retrieve(request).response
-        response.whenSuccess(onRetrieve)
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                onRetrieve(try await postService.retrieve(request))
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func updateSubscription(subscribed: Bool) {
@@ -27,44 +33,70 @@ class PostViewModel: ViewModel {
             $0.id = post.id
             $0.subscribed = subscribed
         }
-        let response = postService.updateSubscription(request).response
-        response.whenSuccess { _ in self.onUpdateSubscription(subscribed) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await postService.updateSubscription(request)
+                onUpdateSubscription(subscribed)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func report() {
         let request = FPId.with { $0.id = post.id }
-        let response = postService.report(request).response
-        response.whenSuccess { _ in self.delegate?.postViewModel(self, didReport: self.post.id) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await postService.report(request)
+                delegate?.postViewModel(self, didReport: post.id)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func delete() {
         let request = FPId.with { $0.id = post.id }
-        let response = postService.delete(request).response
-        response.whenSuccess { _ in self.delegate?.postViewModel(self, didDelete: self.post.id) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await postService.delete(request)
+                delegate?.postViewModel(self, didDelete: post.id)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func reportComment(at position: Int, onCompletion completion: @escaping (Bool) -> Void) {
         guard let comment = comment(at: position) else { return }
         let request = FPId.with { $0.id = comment.id }
-        let response = commentService.report(request).response
-        response.whenSuccess { _ in self.delegate?.postViewModel(self, didReportCommentAtPosition: position, inside: self.post.id) { completion(true) } }
-        response.whenFailure {
-            self.delegate?.viewModel(self, didFailWithError: $0)
-            completion(false)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await commentService.report(request)
+                delegate?.postViewModel(self, didReportCommentAtPosition: position, inside: post.id) { completion(true) }
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+                completion(false)
+            }
         }
     }
 
     func deleteComment(at position: Int, onCompletion completion: @escaping (Bool) -> Void) {
         guard let comment = comment(at: position) else { return }
         let request = FPId.with { $0.id = comment.id }
-        let response = commentService.delete(request).response
-        response.whenSuccess { _ in self.delegate?.postViewModel(self, didDeleteCommentAtPosition: position, inside: self.post.id) { completion(true) } }
-        response.whenFailure {
-            self.delegate?.viewModel(self, didFailWithError: $0)
-            completion(false)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await commentService.delete(request)
+                delegate?.postViewModel(self, didDeleteCommentAtPosition: position, inside: post.id) { completion(true) }
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+                completion(false)
+            }
         }
     }
 

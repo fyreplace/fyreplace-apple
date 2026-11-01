@@ -42,9 +42,15 @@ class MainViewModel: ViewModel {
             $0.token = token
             $0.client = .default
         }
-        let response = accountService.confirmActivation(request).response
-        response.whenSuccess { self.onConfirmActivation(token: $0.token) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0, canAutoDisconnect: false) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let response = try await accountService.confirmActivation(request)
+                onConfirmActivation(token: response.token)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error, canAutoDisconnect: false)
+            }
+        }
     }
 
     func confirmConnection(with token: String) {
@@ -52,30 +58,54 @@ class MainViewModel: ViewModel {
             $0.token = token
             $0.client = .default
         }
-        let response = accountService.confirmConnection(request).response
-        response.whenSuccess { self.onConfirmConnection(token: $0.token) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0, canAutoDisconnect: false) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let response = try await accountService.confirmConnection(request)
+                onConfirmConnection(token: response.token)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error, canAutoDisconnect: false)
+            }
+        }
     }
 
     func confirmEmailUpdate(with token: String) {
         let request = FPToken.with { $0.token = token }
-        let response = userService.confirmEmailUpdate(request).response
-        response.whenSuccess { _ in self.onConfirmEmailUpdate(token: token) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0, canAutoDisconnect: false) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await userService.confirmEmailUpdate(request)
+                onConfirmEmailUpdate(token: token)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error, canAutoDisconnect: false)
+            }
+        }
     }
 
     func retrieveMe() {
         let request = Google_Protobuf_Empty()
-        let response = userService.retrieveMe(request).response
-        response.whenSuccess { self.setCurrentUser($0) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let user = try await userService.retrieveMe(request)
+                setCurrentUser(user)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func acknowledgeComment(id: Data) {
         let request = FPId.with { $0.id = id }
-        let response = commentService.acknowledge(request).response
-        response.whenSuccess { _ in self.delegate?.mainViewModel(self, didAcknowledgeComment: id) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await commentService.acknowledge(request)
+                delegate?.mainViewModel(self, didAcknowledgeComment: id)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func registerToken(token: String) {
@@ -83,8 +113,11 @@ class MainViewModel: ViewModel {
             $0.service = .apns
             $0.token = token
         }
-        let response = notificationService.registerToken(request).response
-        response.whenSuccess { _ in self.delegate?.mainViewModel(self, didRegisterToken: token) }
+        Task { [weak self] in
+            guard let self else { return }
+            _ = try? await notificationService.registerToken(request)
+            delegate?.mainViewModel(self, didRegisterToken: token)
+        }
     }
 
     func tryRetrieveMe() {

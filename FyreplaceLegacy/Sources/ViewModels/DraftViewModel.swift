@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import GRPCCore
 
 class DraftViewModel: ViewModel {
     @IBOutlet
@@ -36,17 +37,28 @@ class DraftViewModel: ViewModel {
         isLoading = true
         postId = id
         let request = FPId.with { $0.id = id }
-        let response = postService.retrieve(request).response
-        response.whenSuccess(onRetrieve)
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                onRetrieve(try await postService.retrieve(request))
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     func delete() {
         isLoading = true
         let request = FPId.with { $0.id = postId }
-        let response = postService.delete(request).response
-        response.whenSuccess { _ in self.delegate?.draftViewModel(self, didDelete: self.postId) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await postService.delete(request)
+                delegate?.draftViewModel(self, didDelete: postId)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     func publish(anonymous: Bool) {
@@ -55,9 +67,15 @@ class DraftViewModel: ViewModel {
             $0.id = postId
             $0.anonymous = anonymous
         }
-        let response = postService.publish(request).response
-        response.whenSuccess { _ in self.delegate?.draftViewModel(self, didPublish: self.postId, anonymously: anonymous) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await postService.publish(request)
+                delegate?.draftViewModel(self, didPublish: postId, anonymously: anonymous)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     func createChapter(_ type: ChapterType) {
@@ -68,9 +86,15 @@ class DraftViewModel: ViewModel {
             $0.postID = postId
             $0.position = UInt32(position)
         }
-        let response = chapterService.create(request).response
-        response.whenSuccess { _ in self.onCreateChapter(position, type) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await chapterService.create(request)
+                onCreateChapter(position, type)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     func deleteChapter(at position: Int) {
@@ -80,17 +104,31 @@ class DraftViewModel: ViewModel {
             $0.postID = postId
             $0.position = UInt32(position)
         }
-        let response = chapterService.delete(request).response
-        response.whenSuccess { _ in self.onDeleteChapter(position) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await chapterService.delete(request)
+                onDeleteChapter(position)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     func updateImageChapter(_ image: Data, at position: Int) {
         isLoading = true
-        let stream = chapterService.updateImage()
-        stream.response.whenSuccess { self.onUpdateImageChapter(position, $0) }
-        stream.response.whenFailure { self.onError($0) }
-        stream.upload(image, for: postId, at: position)
+        guard let postId else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let updatedImage = try await chapterService.updateImage { writer in
+                    try await writer.upload(image, for: postId, at: position)
+                }
+                onUpdateImageChapter(position, updatedImage)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     func moveChapter(from fromPosition: Int, to toPosition: Int) {
@@ -100,9 +138,15 @@ class DraftViewModel: ViewModel {
             $0.fromPosition = UInt32(fromPosition)
             $0.toPosition = UInt32(toPosition)
         }
-        let response = chapterService.move(request).response
-        response.whenSuccess { _ in self.onMoveChapter(fromPosition, toPosition) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await chapterService.move(request)
+                onMoveChapter(fromPosition, toPosition)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     func updateEditingStatus(_ editingStatus: EditingStatus) {

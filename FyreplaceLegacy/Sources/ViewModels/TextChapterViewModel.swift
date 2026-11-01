@@ -23,9 +23,15 @@ class TextChapterViewModel: ViewModel, TextInputViewModel {
             }
             $0.text = chapterText
         }
-        let response = chapterService.updateText(request).response
-        response.whenSuccess { _ in self.delegate?.textChapterViewModel(self, didUpdateAtPosition: position, withText: self.chapterText) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await chapterService.updateText(request)
+                delegate?.textChapterViewModel(self, didUpdateAtPosition: position, withText: chapterText)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     private func onError(_ error: Error) {

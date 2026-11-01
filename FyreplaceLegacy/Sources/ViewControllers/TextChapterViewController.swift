@@ -1,5 +1,5 @@
 import Combine
-import GRPC
+import GRPCCore
 import UIKit
 
 class TextChapterViewController: TextInputViewController {
@@ -40,7 +40,7 @@ extension TextChapterViewController: TextChapterViewModelDelegate {
     }
 
     func viewModel(_ viewModel: ViewModel, errorKeyForCode code: Int, withMessage message: String?) -> String? {
-        switch GRPCStatus.Code(rawValue: code)! {
+        switch Status.Code(rawValue: code)! {
         case .invalidArgument:
             return "TextChapter.Error.ChapterTooLong"
         default:

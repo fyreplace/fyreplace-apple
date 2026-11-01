@@ -1,5 +1,5 @@
 import Foundation
-import GRPC
+import GRPCCore
 
 @objc
 protocol ItemRandomAccessListerProtocol: BaseListerProtocol {
@@ -26,7 +26,8 @@ class ItemRandomAccessLister<Item, Items, Service>: ItemRandomAccessListerProtoc
     private let service: Service
     private let contextId: Data
     private let type: Int
-    private var stream: BidirectionalStreamingCall<FPPage, Items>?
+    private var task: Task<Void, Never>?
+    private var pages: AsyncStream<FPPage>.Continuation?
     private var state = ItemsState.paused
 
     init(delegatingTo delegate: ItemRandomAccessListerDelegate?, using service: Service, contextId: Data, type: Int = 0) {
@@ -37,19 +38,28 @@ class ItemRandomAccessLister<Item, Items, Service>: ItemRandomAccessListerProtoc
     }
 
     func startListing() {
-        stream = service.listItems(type: type) { [weak self] in self?.onFetch(items: $0) }
+        let header = FPHeader.with {
+            $0.forward = true
+            $0.size = pageSize
+            $0.contextID = contextId
+        }
+        let stream = AsyncStream<FPPage> { [weak self] in self?.pages = $0 }
 
         if state == .paused {
             state = .incomplete
         }
 
-        _ = stream?.sendMessage(.with {
-            $0.header = .with {
-                $0.forward = true
-                $0.size = pageSize
-                $0.contextID = contextId
+        task = Task { [weak self] in
+            guard let self else { return }
+            try? await service.listItems(type: type) { writer in
+                try await writer.write(.with { $0.header = header })
+                for try await page in stream {
+                    try await writer.write(page)
+                }
+            } onResponse: { items in
+                self.onFetch(items: items)
             }
-        })
+        }
     }
 
     func stopListing() {
@@ -57,7 +67,8 @@ class ItemRandomAccessLister<Item, Items, Service>: ItemRandomAccessListerProtoc
             state = .paused
         }
 
-        _ = stream?.sendEnd()
+        pages?.finish()
+        pages = nil
     }
 
     func getPosition(for item: Any) -> Int {
@@ -67,13 +78,13 @@ class ItemRandomAccessLister<Item, Items, Service>: ItemRandomAccessListerProtoc
     }
 
     func fetch(around position: Int) {
-        guard [.incomplete, .fetching].contains(state), let stream else { return }
+        guard [.incomplete, .fetching].contains(state), let pages else { return }
         let pageStart = position - (position % Int(pageSize))
         positions.add(pageStart)
 
         if state == .incomplete {
             state = .fetching
-            _ = stream.sendMessage(.with { $0.offset = UInt32(pageStart) })
+            pages.yield(.with { $0.offset = UInt32(pageStart) })
         }
     }
 
@@ -99,8 +110,8 @@ class ItemRandomAccessLister<Item, Items, Service>: ItemRandomAccessListerProtoc
             let newTotalCount = Int(items.count)
             totalCount = newTotalCount
 
-            if let position = positions.firstObject as? Int {
-                _ = stream!.sendMessage(.with { $0.offset = UInt32(position) })
+            if let position = positions.firstObject as? Int, let pages {
+                pages.yield(.with { $0.offset = UInt32(position) })
             } else {
                 state = itemCount < totalCount ? .incomplete : .complete
             }

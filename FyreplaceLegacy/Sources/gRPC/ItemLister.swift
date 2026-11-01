@@ -1,5 +1,5 @@
 import Foundation
-import GRPC
+import GRPCCore
 
 @objc
 protocol ItemListerProtocol: BaseListerProtocol {
@@ -29,7 +29,8 @@ class ItemLister<Item, Items, Service>: ItemListerProtocol
     private let service: Service
     private let forward: Bool
     private let type: Int
-    private var stream: BidirectionalStreamingCall<FPPage, Items>?
+    private var task: Task<Void, Never>?
+    private var pages: AsyncStream<FPPage>.Continuation?
     private var nextCursor = FPCursor.with { $0.isNext = true }
     private var state = ItemsState.paused
 
@@ -45,18 +46,27 @@ class ItemLister<Item, Items, Service>: ItemListerProtocol
     }
 
     func startListing() {
-        stream = service.listItems(type: type) { [weak self] in self?.onFetch(items: $0) }
-
         let header = FPHeader.with {
-            $0.forward = self.forward
+            $0.forward = forward
             $0.size = pageSize
         }
+        let stream = AsyncStream<FPPage> { [weak self] in self?.pages = $0 }
 
         if state == .paused {
             state = .incomplete
         }
 
-        _ = stream!.sendMessage(.with { $0.header = header })
+        task = Task { [weak self] in
+            guard let self else { return }
+            try? await service.listItems(type: type) { writer in
+                try await writer.write(.with { $0.header = header })
+                for try await page in stream {
+                    try await writer.write(page)
+                }
+            } onResponse: { items in
+                self.onFetch(items: items)
+            }
+        }
     }
 
     func stopListing() {
@@ -64,7 +74,8 @@ class ItemLister<Item, Items, Service>: ItemListerProtocol
             state = .paused
         }
 
-        _ = stream?.sendEnd()
+        pages?.finish()
+        pages = nil
     }
 
     func getPosition(for item: Any) -> Int {
@@ -83,9 +94,9 @@ class ItemLister<Item, Items, Service>: ItemListerProtocol
     }
 
     func fetchMore() {
-        guard state == .incomplete, let stream else { return }
+        guard state == .incomplete, let pages else { return }
         state = .fetching
-        _ = stream.sendMessage(.with { $0.cursor = nextCursor })
+        pages.yield(.with { $0.cursor = nextCursor })
     }
 
     func insert(_ item: Any, at position: Int) {
@@ -142,7 +153,22 @@ protocol ItemListerService {
     associatedtype Item
     associatedtype Items
 
-    func listItems(type: Int, handler: @escaping (Items) -> Void) -> BidirectionalStreamingCall<FPPage, Items>
+    func listItems(
+        type: Int,
+        requestProducer: @Sendable @escaping (RPCWriter<FPPage>) async throws -> Void,
+        onResponse: @Sendable @escaping (Items) -> Void
+    ) async throws
+}
+
+extension ItemListerService {
+    func consume(
+        response: StreamingClientResponse<Items>,
+        onResponse: @Sendable @escaping (Items) -> Void
+    ) async throws {
+        for try await items in response.messages {
+            onResponse(items)
+        }
+    }
 }
 
 @objc

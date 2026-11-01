@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import GRPCNIOTransportHTTP2
 import SwiftProtobuf
 
 class DraftsViewModel: ViewModel {
@@ -9,7 +10,7 @@ class DraftsViewModel: ViewModel {
     @Published
     private(set) var isLoading = false
 
-    private lazy var draftLister = ItemLister<FPPost, FPPosts, FPPostServiceNIOClient>(
+    private lazy var draftLister = ItemLister<FPPost, FPPosts, FPPostService.Client<HTTP2ClientTransport.Posix>>(
         delegatingTo: delegate,
         using: postService,
         forward: false,
@@ -23,18 +24,28 @@ class DraftsViewModel: ViewModel {
     func create() {
         isLoading = true
         let request = Google_Protobuf_Empty()
-        let response = postService.create(request).response
-        response.whenSuccess { self.onCreate($0) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let postId = try await postService.create(request)
+                onCreate(postId)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     func delete(_ postId: Data, at position: Int, onCompletion completion: @escaping (Bool) -> Void) {
         let request = FPId.with { $0.id = postId }
-        let response = postService.delete(request).response
-        response.whenSuccess { _ in self.delegate?.draftsViewModel(self, didDelete: postId, at: position) { completion(true) } }
-        response.whenFailure {
-            self.onError($0)
-            completion(false)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await postService.delete(request)
+                delegate?.draftsViewModel(self, didDelete: postId, at: position) { completion(true) }
+            } catch {
+                onError(error)
+                completion(false)
+            }
         }
     }
 

@@ -1,12 +1,13 @@
 import Combine
 import Foundation
+import GRPCNIOTransportHTTP2
 import SwiftProtobuf
 
 class NotificationsViewModel: ViewModel {
     @IBOutlet
     weak var delegate: NotificationsViewModelDelegate?
 
-    private lazy var notificationLister = ItemLister<FPNotification, FPNotifications, FPNotificationServiceNIOClient>(
+    private lazy var notificationLister = ItemLister<FPNotification, FPNotifications, FPNotificationService.Client<HTTP2ClientTransport.Posix>>(
         delegatingTo: delegate,
         using: notificationService,
         forward: false
@@ -35,9 +36,15 @@ class NotificationsViewModel: ViewModel {
 
     func clear() {
         let request = Google_Protobuf_Empty()
-        let response = notificationService.clear(request).response
-        response.whenSuccess { _ in self.delegate?.didClearNotifications(self) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await notificationService.clear(request)
+                delegate?.didClearNotifications(self)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func absolve(at position: Int, onCompletion completion: @escaping (Bool) -> Void) {
@@ -60,31 +67,43 @@ class NotificationsViewModel: ViewModel {
 
     private func absolveUser(id: Data, at position: Int, onCompletion completion: @escaping (Bool) -> Void) {
         let request = FPId.with { $0.id = id }
-        let response = userService.absolve(request).response
-        response.whenSuccess { _ in self.delegate?.notificationsViewModel(self, didAbsolve: id, at: position) { completion(true) } }
-        response.whenFailure {
-            self.delegate?.viewModel(self, didFailWithError: $0)
-            completion(false)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await userService.absolve(request)
+                delegate?.notificationsViewModel(self, didAbsolve: id, at: position) { completion(true) }
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+                completion(false)
+            }
         }
     }
 
     private func absolvePost(id: Data, at position: Int, onCompletion completion: @escaping (Bool) -> Void) {
         let request = FPId.with { $0.id = id }
-        let response = postService.absolve(request).response
-        response.whenSuccess { _ in self.delegate?.notificationsViewModel(self, didAbsolve: id, at: position) { completion(true) } }
-        response.whenFailure {
-            self.delegate?.viewModel(self, didFailWithError: $0)
-            completion(false)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await postService.absolve(request)
+                delegate?.notificationsViewModel(self, didAbsolve: id, at: position) { completion(true) }
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+                completion(false)
+            }
         }
     }
 
     private func absolveComment(id: Data, at position: Int, onCompletion completion: @escaping (Bool) -> Void) {
         let request = FPId.with { $0.id = id }
-        let response = commentService.absolve(request).response
-        response.whenSuccess { _ in self.delegate?.notificationsViewModel(self, didAbsolve: id, at: position) { completion(true) } }
-        response.whenFailure {
-            self.delegate?.viewModel(self, didFailWithError: $0)
-            completion(false)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await commentService.absolve(request)
+                delegate?.notificationsViewModel(self, didAbsolve: id, at: position) { completion(true) }
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+                completion(false)
+            }
         }
     }
 

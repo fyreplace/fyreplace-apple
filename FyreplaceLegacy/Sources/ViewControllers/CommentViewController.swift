@@ -1,5 +1,5 @@
 import Combine
-import GRPC
+import GRPCCore
 import UIKit
 
 class CommentViewController: TextInputViewController {
@@ -65,7 +65,7 @@ extension CommentViewController: CommentViewModelDelegate {
     }
 
     func viewModel(_ viewModel: ViewModel, errorKeyForCode code: Int, withMessage message: String?) -> String? {
-        switch GRPCStatus.Code(rawValue: code)! {
+        switch Status.Code(rawValue: code)! {
         case .permissionDenied:
             switch message {
             case "caller_blocked":

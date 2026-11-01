@@ -38,30 +38,55 @@ class SettingsViewModel: ViewModel {
     }
 
     func updateAvatar(image: Data?) {
-        let stream = userService.updateAvatar()
-        stream.response.whenSuccess { self.onUpdateAvatar($0) }
-        stream.response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
-        stream.upload(image)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let updatedImage = try await userService.updateAvatar { writer in
+                    try await writer.upload(image)
+                }
+                onUpdateAvatar(updatedImage)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func sendEmailUpdateEmail(email: String) {
         let request = FPEmail.with { $0.email = email }
-        let response = userService.sendEmailUpdateEmail(request).response
-        response.whenSuccess { _ in self.delegate?.settingsViewModel(self, didSendEmailUpdateEmail: email) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await userService.sendEmailUpdateEmail(request)
+                delegate?.settingsViewModel(self, didSendEmailUpdateEmail: email)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func logout() {
-        let response = accountService.disconnect(FPId()).response
-        response.whenSuccess { _ in self.onLogout() }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await accountService.disconnect(FPId())
+                onLogout()
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func delete() {
         let request = Google_Protobuf_Empty()
-        let response = accountService.delete(request).response
-        response.whenSuccess { _ in self.onDelete() }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await accountService.delete(request)
+                onDelete()
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     private func reloadUser() {

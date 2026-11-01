@@ -1,11 +1,12 @@
 import Foundation
-import GRPC
+import GRPCCore
 
 class FeedViewModel: ViewModel {
     @IBOutlet
     weak var delegate: FeedViewModelDelegate?
 
-    private var stream: BidirectionalStreamingCall<FPVote, FPPost>?
+    private var task: Task<Void, Never>?
+    private var votes: AsyncStream<FPVote>.Continuation?
     private var posts: [FPPost] = []
     private var stalePostIds = Set<Data>()
 
@@ -15,29 +16,31 @@ class FeedViewModel: ViewModel {
 
     func startListing() {
         stalePostIds = .init(posts.map(\.id))
-        stream = postService.listFeed { [self] post in
-            if let position = posts.firstIndex(where: { $0.id == post.id }) {
-                if post != posts[position] {
-                    posts[position] = post
-                    delegate?.feedViewModel(self, didUpdatePostAtPosition: position)
+        let stream = AsyncStream<FPVote> { [weak self] in self?.votes = $0 }
+        task = Task { [weak self] in
+            guard let self else { return }
+            try? await postService.listFeed { writer in
+                for try await vote in stream {
+                    try await writer.write(vote)
+                }
+            } onResponse: { response in
+                do {
+                    for try await post in response.messages {
+                        self.onPost(post)
+                    }
+                } catch {
+                    self.delegate?.viewModel(self, didFailWithError: error)
                 }
 
-                stalePostIds.remove(post.id)
-                pruneStalePosts(before: position)
-            } else {
-                posts.append(post)
-                delegate?.feedViewModel(self, didReceivePostAtPosition: posts.count - 1)
-                pruneStalePosts(before: posts.count)
+                self.pruneStalePosts(before: self.posts.count)
+                self.delegate?.didFinishListing(self)
             }
-        }
-        stream!.status.whenComplete { [self] _ in
-            pruneStalePosts(before: posts.count)
-            delegate?.didFinishListing(self)
         }
     }
 
     func stopListing() {
-        _ = stream?.sendEnd()
+        votes?.finish()
+        votes = nil
     }
 
     func refresh() {
@@ -47,13 +50,27 @@ class FeedViewModel: ViewModel {
 
     func vote(spread: Bool, at position: Int) {
         let postId = posts[position].id
-        let response = stream?.sendMessage(.with {
+        votes?.yield(.with {
             $0.postID = postId
             $0.spread = spread
         })
-        response?.whenSuccess { [self] in
-            posts.removeAll { $0.id == postId }
-            delegate?.feedViewModel(self, didDismissPostAtPosition: position)
+        posts.removeAll { $0.id == postId }
+        delegate?.feedViewModel(self, didDismissPostAtPosition: position)
+    }
+
+    private func onPost(_ post: FPPost) {
+        if let position = posts.firstIndex(where: { $0.id == post.id }) {
+            if post != posts[position] {
+                posts[position] = post
+                delegate?.feedViewModel(self, didUpdatePostAtPosition: position)
+            }
+
+            stalePostIds.remove(post.id)
+            pruneStalePosts(before: position)
+        } else {
+            posts.append(post)
+            delegate?.feedViewModel(self, didReceivePostAtPosition: posts.count - 1)
+            pruneStalePosts(before: posts.count)
         }
     }
 

@@ -20,9 +20,15 @@ class CommentViewModel: ViewModel, TextInputViewModel {
             $0.postID = postId
             $0.text = comment
         }
-        let response = commentService.create(request).response
-        response.whenSuccess { self.delegate?.commentViewModel(self, didCreate: $0.id) }
-        response.whenFailure { self.onError($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let id = try await commentService.create(request)
+                delegate?.commentViewModel(self, didCreate: id.id)
+            } catch {
+                onError(error)
+            }
+        }
     }
 
     private func onError(_ error: Error) {

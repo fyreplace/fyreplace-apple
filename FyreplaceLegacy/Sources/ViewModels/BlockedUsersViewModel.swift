@@ -1,10 +1,11 @@
 import Foundation
+import GRPCNIOTransportHTTP2
 
 class BlockedUsersViewModel: ViewModel {
     @IBOutlet
     weak var delegate: BlockedUsersViewModelDelegate?
 
-    private lazy var blockedUserLister = ItemLister<FPProfile, FPProfiles, FPUserServiceNIOClient>(
+    private lazy var blockedUserLister = ItemLister<FPProfile, FPProfiles, FPUserService.Client<HTTP2ClientTransport.Posix>>(
         delegatingTo: delegate,
         using: userService,
         forward: true
@@ -19,11 +20,15 @@ class BlockedUsersViewModel: ViewModel {
             $0.id = userId
             $0.blocked = false
         }
-        let response = userService.updateBlock(request).response
-        response.whenSuccess { _ in self.delegate?.blockedUsersViewModel(self, didUnblockAtPosition: position) { completion(true) } }
-        response.whenFailure {
-            self.delegate?.viewModel(self, didFailWithError: $0)
-            completion(false)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await userService.updateBlock(request)
+                delegate?.blockedUsersViewModel(self, didUnblockAtPosition: position) { completion(true) }
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+                completion(false)
+            }
         }
     }
 }

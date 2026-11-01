@@ -1,5 +1,5 @@
 import Combine
-import GRPC
+import GRPCCore
 import UIKit
 
 class LoginViewController: UITableViewController {
@@ -195,7 +195,7 @@ extension LoginViewController: LoginViewModelDelegate {
     }
 
     func viewModel(_ viewModel: ViewModel, errorKeyForCode code: Int, withMessage message: String?) -> String? {
-        switch GRPCStatus.Code(rawValue: code)! {
+        switch Status.Code(rawValue: code)! {
         case .cancelled:
             DispatchQueue.main.async { self.askPassword() }
             return nil

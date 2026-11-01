@@ -16,9 +16,14 @@ class UserViewModel: ViewModel {
 
     func retrieve(id: Data) {
         let request = FPId.with { $0.id = id }
-        let response = userService.retrieve(request).response
-        response.whenSuccess(onRetrieve)
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                onRetrieve(try await userService.retrieve(request))
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func updateBlock(blocked: Bool) {
@@ -27,17 +32,29 @@ class UserViewModel: ViewModel {
             $0.id = id
             $0.blocked = blocked
         }
-        let response = userService.updateBlock(request).response
-        response.whenSuccess { _ in self.onBlockUpdate(id: id, blocked: blocked) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await userService.updateBlock(request)
+                onBlockUpdate(id: id, blocked: blocked)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func report() {
         let id = user!.profile.id
         let request = FPId.with { $0.id = id }
-        let response = userService.report(request).response
-        response.whenSuccess { _ in self.delegate?.userViewModel(self, didReport: id) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await userService.report(request)
+                delegate?.userViewModel(self, didReport: id)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     func ban(for sentence: BanSentence) {
@@ -51,9 +68,15 @@ class UserViewModel: ViewModel {
             case .ever: break
             }
         }
-        let response = userService.ban(request).response
-        response.whenSuccess { _ in self.onBan(id: id) }
-        response.whenFailure { self.delegate?.viewModel(self, didFailWithError: $0) }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await userService.ban(request)
+                onBan(id: id)
+            } catch {
+                delegate?.viewModel(self, didFailWithError: error)
+            }
+        }
     }
 
     private func onRetrieve(_ user: FPUser) {

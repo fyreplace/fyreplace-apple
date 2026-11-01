@@ -1,5 +1,5 @@
 import Combine
-import GRPC
+import GRPCCore
 import SDWebImage
 import UIKit
 import UserNotifications
@@ -268,7 +268,7 @@ extension MainViewController: MainViewModelDelegate {
     func mainViewModel(_ viewModel: MainViewModel, didRegisterToken token: String) {}
 
     func viewModel(_ viewModel: ViewModel, errorKeyForCode code: Int, withMessage message: String?) -> String? {
-        switch GRPCStatus.Code(rawValue: code)! {
+        switch Status.Code(rawValue: code)! {
         case .unauthenticated:
             return ["timestamp_exceeded", "invalid_token"].contains(message)
                 ? "Main.Error.\(message!.pascalized)"
