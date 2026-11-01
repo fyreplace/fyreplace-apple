@@ -8,14 +8,17 @@
 
 /* Begin PBXBuildFile section */
 		4D0DDC262C188869006CD503 /* SentrySwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4D0DDC252C188869006CD503 /* SentrySwiftUI */; };
+		4D10F5943097CE5000AAA251 /* SwiftProtobuf in Frameworks */ = {isa = PBXBuildFile; productRef = A6F2C0DE0000000000000016 /* SwiftProtobuf */; };
 		4D13AF622C482F1C00845FDB /* OpenAPIRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 4D13AF612C482F1C00845FDB /* OpenAPIRuntime */; };
 		4D13AF652C482F4500845FDB /* OpenAPIURLSession in Frameworks */ = {isa = PBXBuildFile; productRef = 4D13AF642C482F4500845FDB /* OpenAPIURLSession */; };
-		4D926DAC2E3647F900A406D1 /* GRPC in Frameworks */ = {isa = PBXBuildFile; productRef = 4D926DAB2E3647F900A406D1 /* GRPC */; };
 		4D926DC12E36488800A406D1 /* SDWebImage in Frameworks */ = {isa = PBXBuildFile; productRef = 4D926DC02E36488800A406D1 /* SDWebImage */; };
 		4D926DC52E36489B00A406D1 /* SDWebImageWebPCoder in Frameworks */ = {isa = PBXBuildFile; productRef = 4D926DC42E36489B00A406D1 /* SDWebImageWebPCoder */; };
 		4DF91AA42E3BFEF600CCB53E /* SentrySwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4DF91AA32E3BFEF600CCB53E /* SentrySwiftUI */; };
 		4DF91AA62E3BFEF600CCB53E /* OpenAPIRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 4DF91AA52E3BFEF600CCB53E /* OpenAPIRuntime */; };
 		4DF91AA82E3BFEF600CCB53E /* OpenAPIURLSession in Frameworks */ = {isa = PBXBuildFile; productRef = 4DF91AA72E3BFEF600CCB53E /* OpenAPIURLSession */; };
+		A6F2C0DE0000000000000021 /* GRPCCore in Frameworks */ = {isa = PBXBuildFile; productRef = A6F2C0DE0000000000000011 /* GRPCCore */; };
+		A6F2C0DE0000000000000022 /* GRPCProtobuf in Frameworks */ = {isa = PBXBuildFile; productRef = A6F2C0DE0000000000000012 /* GRPCProtobuf */; };
+		A6F2C0DE0000000000000023 /* GRPCNIOTransportHTTP2 in Frameworks */ = {isa = PBXBuildFile; productRef = A6F2C0DE0000000000000013 /* GRPCNIOTransportHTTP2 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -144,9 +147,12 @@
 		4D926C062E363F2400A406D1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				4D10F5943097CE5000AAA251 /* SwiftProtobuf in Frameworks */,
 				4D926DC12E36488800A406D1 /* SDWebImage in Frameworks */,
 				4DF91AA42E3BFEF600CCB53E /* SentrySwiftUI in Frameworks */,
-				4D926DAC2E3647F900A406D1 /* GRPC in Frameworks */,
+				A6F2C0DE0000000000000021 /* GRPCCore in Frameworks */,
+				A6F2C0DE0000000000000022 /* GRPCProtobuf in Frameworks */,
+				A6F2C0DE0000000000000023 /* GRPCNIOTransportHTTP2 in Frameworks */,
 				4D926DC52E36489B00A406D1 /* SDWebImageWebPCoder in Frameworks */,
 				4DF91AA82E3BFEF600CCB53E /* OpenAPIURLSession in Frameworks */,
 				4DF91AA62E3BFEF600CCB53E /* OpenAPIRuntime in Frameworks */,
@@ -271,8 +277,7 @@
 			buildRules = (
 			);
 			dependencies = (
-				4D926DFA2E364A0300A406D1 /* PBXTargetDependency */,
-				4D926DF82E364A0000A406D1 /* PBXTargetDependency */,
+				A6F2C0DE0000000000000015 /* PBXTargetDependency */,
 				4D926DDF2E36499000A406D1 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
@@ -281,7 +286,10 @@
 			);
 			name = FyreplaceLegacy;
 			packageProductDependencies = (
-				4D926DAB2E3647F900A406D1 /* GRPC */,
+				A6F2C0DE0000000000000011 /* GRPCCore */,
+				A6F2C0DE0000000000000012 /* GRPCProtobuf */,
+				A6F2C0DE0000000000000013 /* GRPCNIOTransportHTTP2 */,
+				A6F2C0DE0000000000000016 /* SwiftProtobuf */,
 				4D926DC02E36488800A406D1 /* SDWebImage */,
 				4D926DC42E36489B00A406D1 /* SDWebImageWebPCoder */,
 				4DF91AA32E3BFEF600CCB53E /* SentrySwiftUI */,
@@ -331,7 +339,9 @@
 				4D13AF5F2C482F0100845FDB /* XCRemoteSwiftPackageReference "swift-openapi-generator" */,
 				4D13AF602C482F1C00845FDB /* XCRemoteSwiftPackageReference "swift-openapi-runtime" */,
 				4D13AF632C482F4500845FDB /* XCRemoteSwiftPackageReference "swift-openapi-urlsession" */,
-				4D926DA82E3647F900A406D1 /* XCRemoteSwiftPackageReference "grpc-swift" */,
+				A6F2C0DE0000000000000001 /* XCRemoteSwiftPackageReference "grpc-swift-2" */,
+				A6F2C0DE0000000000000002 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */,
+				A6F2C0DE0000000000000003 /* XCRemoteSwiftPackageReference "grpc-swift-nio-transport" */,
 				4D926DB22E36481D00A406D1 /* XCRemoteSwiftPackageReference "swift-protobuf" */,
 				4D926DBF2E36488800A406D1 /* XCRemoteSwiftPackageReference "SDWebImage" */,
 				4D926DC32E36489B00A406D1 /* XCRemoteSwiftPackageReference "SDWebImageWebPCoder" */,
@@ -426,13 +436,9 @@
 			isa = PBXTargetDependency;
 			productRef = 4D926DDE2E36499000A406D1 /* OpenAPIGenerator */;
 		};
-		4D926DF82E364A0000A406D1 /* PBXTargetDependency */ = {
+		A6F2C0DE0000000000000015 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			productRef = 4D926DF72E364A0000A406D1 /* SwiftProtobufPlugin */;
-		};
-		4D926DFA2E364A0300A406D1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			productRef = 4D926DF92E364A0300A406D1 /* GRPCSwiftPlugin */;
+			productRef = A6F2C0DE0000000000000014 /* GRPCProtobufGenerator */;
 		};
 /* End PBXTargetDependency section */
 
@@ -900,14 +906,6 @@
 				minimumVersion = 1.4.0;
 			};
 		};
-		4D926DA82E3647F900A406D1 /* XCRemoteSwiftPackageReference "grpc-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/grpc/grpc-swift.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.27.6;
-			};
-		};
 		4D926DB22E36481D00A406D1 /* XCRemoteSwiftPackageReference "swift-protobuf" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/apple/swift-protobuf.git";
@@ -930,6 +928,30 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 0.15.0;
+			};
+		};
+		A6F2C0DE0000000000000001 /* XCRemoteSwiftPackageReference "grpc-swift-2" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/grpc/grpc-swift-2.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		A6F2C0DE0000000000000002 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/grpc/grpc-swift-protobuf.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		A6F2C0DE0000000000000003 /* XCRemoteSwiftPackageReference "grpc-swift-nio-transport" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/grpc/grpc-swift-nio-transport.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -955,11 +977,6 @@
 			package = 4D13AF5F2C482F0100845FDB /* XCRemoteSwiftPackageReference "swift-openapi-generator" */;
 			productName = "plugin:OpenAPIGenerator";
 		};
-		4D926DAB2E3647F900A406D1 /* GRPC */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 4D926DA82E3647F900A406D1 /* XCRemoteSwiftPackageReference "grpc-swift" */;
-			productName = GRPC;
-		};
 		4D926DC02E36488800A406D1 /* SDWebImage */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4D926DBF2E36488800A406D1 /* XCRemoteSwiftPackageReference "SDWebImage" */;
@@ -975,16 +992,6 @@
 			package = 4D13AF5F2C482F0100845FDB /* XCRemoteSwiftPackageReference "swift-openapi-generator" */;
 			productName = "plugin:OpenAPIGenerator";
 		};
-		4D926DF72E364A0000A406D1 /* SwiftProtobufPlugin */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 4D926DB22E36481D00A406D1 /* XCRemoteSwiftPackageReference "swift-protobuf" */;
-			productName = "plugin:SwiftProtobufPlugin";
-		};
-		4D926DF92E364A0300A406D1 /* GRPCSwiftPlugin */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 4D926DA82E3647F900A406D1 /* XCRemoteSwiftPackageReference "grpc-swift" */;
-			productName = "plugin:GRPCSwiftPlugin";
-		};
 		4DF91AA32E3BFEF600CCB53E /* SentrySwiftUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4D0DDC242C188869006CD503 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
@@ -999,6 +1006,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4D13AF632C482F4500845FDB /* XCRemoteSwiftPackageReference "swift-openapi-urlsession" */;
 			productName = OpenAPIURLSession;
+		};
+		A6F2C0DE0000000000000011 /* GRPCCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A6F2C0DE0000000000000001 /* XCRemoteSwiftPackageReference "grpc-swift-2" */;
+			productName = GRPCCore;
+		};
+		A6F2C0DE0000000000000012 /* GRPCProtobuf */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A6F2C0DE0000000000000002 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */;
+			productName = GRPCProtobuf;
+		};
+		A6F2C0DE0000000000000013 /* GRPCNIOTransportHTTP2 */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A6F2C0DE0000000000000003 /* XCRemoteSwiftPackageReference "grpc-swift-nio-transport" */;
+			productName = GRPCNIOTransportHTTP2;
+		};
+		A6F2C0DE0000000000000014 /* GRPCProtobufGenerator */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A6F2C0DE0000000000000002 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */;
+			productName = "plugin:GRPCProtobufGenerator";
+		};
+		A6F2C0DE0000000000000016 /* SwiftProtobuf */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4D926DB22E36481D00A406D1 /* XCRemoteSwiftPackageReference "swift-protobuf" */;
+			productName = SwiftProtobuf;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

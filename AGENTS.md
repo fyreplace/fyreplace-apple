@@ -7,7 +7,7 @@ Apple client app for [Fyreplace](https://fyreplace.net) — Swift (SwiftUI), Xco
 - gRPC stubs are generated from the `protos` submodule (`FyreplaceLegacy/Resources/protos`,
   github.com/fyreplace/fyreplace-protos) via grpc-swift (SwiftPM). **Never edit generated code**:
   change the `.proto` files in the submodule, commit there, then bump the pointer here. SwiftPM
-  build plugins (e.g. GRPCSwiftPlugin) must be trusted once via `Scripts/trust-spm-plugins.sh`.
+  build plugins (e.g. GRPCProtobufGenerator) must be trusted once via `Scripts/trust-spm-plugins.sh`.
 
 ## Fyreplace-wide rules
 

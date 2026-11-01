@@ -8,6 +8,5 @@ mkdir -p $security_directory
 
 node $current_directory/get-fingerprint.js \
     swift-openapi-generator:OpenAPIGenerator \
-    grpc-swift:GRPCSwiftPlugin \
-    swift-protobuf:SwiftProtobufPlugin \
+    grpc-swift-protobuf:GRPCProtobufGenerator \
 | tee $security_directory/plugins.json
