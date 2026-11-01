@@ -1,18 +1,18 @@
-import GRPC
-import NIOCore
+import Foundation
+import GRPCCore
 
-class AuthenticationInterceptor<Request, Response>: ClientInterceptor<Request, Response>, @unchecked Sendable {
+struct AuthenticationInterceptor: ClientInterceptor {
     private let authToken = KeychainWrapper.authToken
 
-    override func send(_ part: GRPCClientRequestPart<Request>, promise: EventLoopPromise<Void>?, context: ClientInterceptorContext<Request, Response>) {
-        if case var GRPCClientRequestPart.metadata(headers) = part,
-           let data = authToken.get(),
-           let token = String(data: data, encoding: .utf8)
-        {
-            headers.add(name: "authorization", value: "Bearer \(token)")
-            super.send(.metadata(headers), promise: promise, context: context)
-        } else {
-            super.send(part, promise: promise, context: context)
+    func intercept<Input: Sendable, Output: Sendable>(
+        request: StreamingClientRequest<Input>,
+        context: ClientContext,
+        next: (StreamingClientRequest<Input>, ClientContext) async throws -> StreamingClientResponse<Output>
+    ) async throws -> StreamingClientResponse<Output> {
+        var request = request
+        if let data = authToken.get(), let token = String(data: data, encoding: .utf8) {
+            request.metadata.addString("Bearer \(token)", forKey: "authorization")
         }
+        return try await next(request, context)
     }
 }

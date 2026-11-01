@@ -1,14 +1,14 @@
 import Foundation
-import GRPC
-import NIOCore
+import GRPCCore
 
-class RequestIdentificationInterceptor<Request, Response>: ClientInterceptor<Request, Response>, @unchecked Sendable {
-    override func send(_ part: GRPCClientRequestPart<Request>, promise: EventLoopPromise<Void>?, context: ClientInterceptorContext<Request, Response>) {
-        if case var GRPCClientRequestPart.metadata(headers) = part {
-            headers.add(name: "x-request-id", value: UUID().uuidString)
-            super.send(.metadata(headers), promise: promise, context: context)
-        } else {
-            super.send(part, promise: promise, context: context)
-        }
+struct RequestIdentificationInterceptor: ClientInterceptor {
+    func intercept<Input: Sendable, Output: Sendable>(
+        request: StreamingClientRequest<Input>,
+        context: ClientContext,
+        next: (StreamingClientRequest<Input>, ClientContext) async throws -> StreamingClientResponse<Output>
+    ) async throws -> StreamingClientResponse<Output> {
+        var request = request
+        request.metadata.addString(UUID().uuidString, forKey: "x-request-id")
+        return try await next(request, context)
     }
 }
