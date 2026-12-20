@@ -1,6 +1,7 @@
 import SDWebImage
 import UIKit
 
+@MainActor
 extension FPChapter {
     var preferredFont: UIFont { .preferredFont(forTextStyle: isTitle ? .title1 : .body) }
 

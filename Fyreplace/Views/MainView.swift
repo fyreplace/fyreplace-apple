@@ -70,9 +70,9 @@ struct MainView: View, MainViewProtocol {
                 Text("Main.EmailVerified.Message:\(verifiedEmail)")
             }
             .onReceive(eventBus.events, perform: handle)
-            .onChange(of: token) { token in
+            .onChangeCompat(of: token) { newToken in
                 Task {
-                    await storeCurrentUser(for: token)
+                    await storeCurrentUser(for: newToken)
                 }
             }
             #if os(macOS)

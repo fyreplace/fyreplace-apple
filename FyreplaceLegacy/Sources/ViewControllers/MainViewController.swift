@@ -150,7 +150,7 @@ class MainViewController: UITabBarController {
             UIApplication.shared.registerForRemoteNotifications()
         } else {
             UIApplication.shared.unregisterForRemoteNotifications()
-            UIApplication.shared.applicationIconBadgeNumber = 0
+            UNUserNotificationCenter.current().setBadgeCount(0) { _ in }
             UNUserNotificationCenter.current().removeAllDeliveredNotifications()
             UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
             SDImageCachesManager.shared.clear(with: .all)

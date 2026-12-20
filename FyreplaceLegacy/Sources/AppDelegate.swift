@@ -74,7 +74,7 @@ extension AppDelegate: UIApplicationDelegate {
 
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         if let badge = userInfo["_aps.badge"] as? Int {
-            application.applicationIconBadgeNumber = badge
+            UNUserNotificationCenter.current().setBadgeCount(badge) { _ in }
         }
 
         guard let command = userInfo["_command"] as? String else { return completionHandler(.failed) }

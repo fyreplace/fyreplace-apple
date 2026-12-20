@@ -70,12 +70,12 @@ struct EditableAvatar: View {
 
             return true
         }
-        .onChange(of: avatarItem) { item in
-            guard let item else { return }
+        .onChangeCompat(of: avatarItem) { newItem in
+            guard let newItem else { return }
             avatarItem = nil
 
             Task {
-                await usePhotoItem(item)
+                await usePhotoItem(newItem)
             }
         }
     }

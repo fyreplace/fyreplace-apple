@@ -27,6 +27,14 @@ extension View {
                 }
             }
     }
+
+    func onChangeCompat<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View {
+        if #available(iOS 17, macOS 14, *) {
+            return onChange(of: value) { _, newValue in action(newValue) }
+        } else {
+            return onChange(of: value, perform: action)
+        }
+    }
 }
 
 extension Label where Title == Text, Icon == Image {
