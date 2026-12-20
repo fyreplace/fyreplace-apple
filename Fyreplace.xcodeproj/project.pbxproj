@@ -877,7 +877,7 @@
 			repositoryURL = "https://github.com/getsentry/sentry-cocoa.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 9.35.0;
+				minimumVersion = 9.37.1;
 			};
 			traits = (
 			);
@@ -911,7 +911,7 @@
 			repositoryURL = "https://github.com/apple/swift-protobuf.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.41.0;
+				minimumVersion = 1.44.0;
 			};
 		};
 		4D926DBF2E36488800A406D1 /* XCRemoteSwiftPackageReference "SDWebImage" */ = {
@@ -935,7 +935,7 @@
 			repositoryURL = "https://github.com/grpc/grpc-swift-2.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
+				minimumVersion = 2.4.4;
 			};
 		};
 		A6F2C0DE0000000000000002 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */ = {
@@ -943,7 +943,7 @@
 			repositoryURL = "https://github.com/grpc/grpc-swift-protobuf.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
+				minimumVersion = 2.5.0;
 			};
 		};
 		A6F2C0DE0000000000000003 /* XCRemoteSwiftPackageReference "grpc-swift-nio-transport" */ = {
@@ -951,7 +951,7 @@
 			repositoryURL = "https://github.com/grpc/grpc-swift-nio-transport.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
+				minimumVersion = 2.13.3;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
