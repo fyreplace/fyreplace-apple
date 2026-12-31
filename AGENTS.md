@@ -16,8 +16,10 @@ Apple client app for [Fyreplace](https://fyreplace.net) — Swift (SwiftUI), Xco
 
 ## Commands
 
-- Build and test from Xcode (schemes `Fyreplace` / `FyreplaceLegacy`), or via `xcodebuild`.
-- `make` runs `Config/Config.sh` to generate the app config.
+| Task                | Command                                                                   |
+| ------------------- | ------------------------------------------------------------------------- |
+| Build and test      | From Xcode (schemes `Fyreplace` / `FyreplaceLegacy`), or via `xcodebuild` |
+| Generate app config | `make` (runs `Config/Config.sh`)                                          |
 
 ## Config and versioning
 
@@ -25,3 +27,12 @@ Apple client app for [Fyreplace](https://fyreplace.net) — Swift (SwiftUI), Xco
   gitignored root `.env` (copy `.env-example`).
 - Version numbers are computed from git in `Config/Config.sh` (`git describe --tags`, branch name,
   commit count) — never bump versions by hand.
+
+## CI/CD
+
+- **Publishing** (`.github/workflows/publishing.yml`): builds and distributes on push to `develop`,
+  `hotfix/*`, `release/*`, and version tags. Matrix: iOS/macOS × app-store/standalone.
+
+## License
+
+AGPLv3+ (see `COPYING.txt`). All contributions are subject to this license.
