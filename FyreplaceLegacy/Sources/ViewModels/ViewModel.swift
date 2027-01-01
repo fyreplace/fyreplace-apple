@@ -5,12 +5,12 @@ import UIKit
 
 class ViewModel: NSObject {
     static let rpc = Rpc()
-    var accountService: FPAccountService.Client<HTTP2ClientTransport.Posix>!
-    var userService: FPUserService.Client<HTTP2ClientTransport.Posix>!
-    var postService: FPPostService.Client<HTTP2ClientTransport.Posix>!
-    var chapterService: FPChapterService.Client<HTTP2ClientTransport.Posix>!
-    var commentService: FPCommentService.Client<HTTP2ClientTransport.Posix>!
-    var notificationService: FPNotificationService.Client<HTTP2ClientTransport.Posix>!
+    var accountService: FPAccountService.Client<HTTP2ClientTransport.TransportServices>!
+    var userService: FPUserService.Client<HTTP2ClientTransport.TransportServices>!
+    var postService: FPPostService.Client<HTTP2ClientTransport.TransportServices>!
+    var chapterService: FPChapterService.Client<HTTP2ClientTransport.TransportServices>!
+    var commentService: FPCommentService.Client<HTTP2ClientTransport.TransportServices>!
+    var notificationService: FPNotificationService.Client<HTTP2ClientTransport.TransportServices>!
 
     private var cancellables = Set<AnyCancellable>()
 

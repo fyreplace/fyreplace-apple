@@ -9,7 +9,7 @@ class PostViewModel: ViewModel {
     @Published
     var post = FPPost()
 
-    private lazy var commentLister = ItemRandomAccessLister<FPComment, FPComments, FPCommentService.Client<HTTP2ClientTransport.Posix>>(
+    private lazy var commentLister = ItemRandomAccessLister<FPComment, FPComments, FPCommentService.Client<HTTP2ClientTransport.TransportServices>>(
         delegatingTo: delegate,
         using: self.commentService,
         contextId: post.id

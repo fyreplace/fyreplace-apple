@@ -19,21 +19,29 @@ class FeedViewModel: ViewModel {
         let stream = AsyncStream<FPVote> { [weak self] in self?.votes = $0 }
         task = Task { [weak self] in
             guard let self else { return }
-            try? await postService.listFeed { writer in
-                for try await vote in stream {
-                    try await writer.write(vote)
-                }
-            } onResponse: { response in
-                do {
-                    for try await post in response.messages {
-                        self.onPost(post)
+            do {
+                try await postService.listFeed { writer in
+                    for try await vote in stream {
+                        try await writer.write(vote)
                     }
-                } catch {
-                    self.delegate?.viewModel(self, didFailWithError: error)
-                }
+                } onResponse: { response in
+                    do {
+                        for try await post in response.messages {
+                            self.onPost(post)
+                        }
+                    } catch is CancellationError {
+                        return
+                    } catch {
+                        self.delegate?.viewModel(self, didFailWithError: error)
+                    }
 
-                self.pruneStalePosts(before: self.posts.count)
-                self.delegate?.didFinishListing(self)
+                    self.pruneStalePosts(before: self.posts.count)
+                    self.delegate?.didFinishListing(self)
+                }
+            } catch is CancellationError {
+                return
+            } catch {
+                self.delegate?.viewModel(self, didFailWithError: error)
             }
         }
     }
@@ -41,6 +49,8 @@ class FeedViewModel: ViewModel {
     func stopListing() {
         votes?.finish()
         votes = nil
+        task?.cancel()
+        task = nil
     }
 
     func refresh() {

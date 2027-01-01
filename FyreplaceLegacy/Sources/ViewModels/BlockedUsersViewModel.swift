@@ -5,7 +5,7 @@ class BlockedUsersViewModel: ViewModel {
     @IBOutlet
     weak var delegate: BlockedUsersViewModelDelegate?
 
-    private lazy var blockedUserLister = ItemLister<FPProfile, FPProfiles, FPUserService.Client<HTTP2ClientTransport.Posix>>(
+    private lazy var blockedUserLister = ItemLister<FPProfile, FPProfiles, FPUserService.Client<HTTP2ClientTransport.TransportServices>>(
         delegatingTo: delegate,
         using: userService,
         forward: true

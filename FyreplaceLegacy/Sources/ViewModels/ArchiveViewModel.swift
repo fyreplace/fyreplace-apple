@@ -19,7 +19,7 @@ class ArchiveViewModel: ViewModel {
         return PostLister(delegatingTo: delegate, using: postService, forward: false, type: type)
     }
 
-    private typealias PostLister = ItemLister<FPPost, FPPosts, FPPostService.Client<HTTP2ClientTransport.Posix>>
+    private typealias PostLister = ItemLister<FPPost, FPPosts, FPPostService.Client<HTTP2ClientTransport.TransportServices>>
 }
 
 extension ArchiveViewModel: ItemListViewDelegate {

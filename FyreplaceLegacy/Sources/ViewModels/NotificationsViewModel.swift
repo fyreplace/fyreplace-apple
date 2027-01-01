@@ -7,7 +7,7 @@ class NotificationsViewModel: ViewModel {
     @IBOutlet
     weak var delegate: NotificationsViewModelDelegate?
 
-    private lazy var notificationLister = ItemLister<FPNotification, FPNotifications, FPNotificationService.Client<HTTP2ClientTransport.Posix>>(
+    private lazy var notificationLister = ItemLister<FPNotification, FPNotifications, FPNotificationService.Client<HTTP2ClientTransport.TransportServices>>(
         delegatingTo: delegate,
         using: notificationService,
         forward: false

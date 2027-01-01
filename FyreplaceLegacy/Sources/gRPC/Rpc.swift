@@ -5,7 +5,7 @@ import GRPCNIOTransportHTTP2
 
 class Rpc: NSObject {
     static let didChangeChannelNotification = Notification.Name("Rpc.channelChange")
-    private(set) var client: GRPCClient<HTTP2ClientTransport.Posix>!
+    private(set) var client: GRPCClient<HTTP2ClientTransport.TransportServices>!
     private var runTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
 
@@ -39,7 +39,7 @@ class Rpc: NSObject {
         }
     }
 
-    private func makeClient() -> GRPCClient<HTTP2ClientTransport.Posix> {
+    private func makeClient() -> GRPCClient<HTTP2ClientTransport.TransportServices> {
         let hostKey = UserDefaults.standard.string(forKey: "app:environment") ?? Bundle.main.apiDefaultHostKey
         let host = Bundle.main.getString(hostKey)
         let port = switch host {
@@ -48,9 +48,16 @@ class Rpc: NSObject {
         case Bundle.main.apiHostMain: Bundle.main.apiPortMain
         default: 0
         }
-        let transport = try! HTTP2ClientTransport.Posix.http2NIOPosix(
+        let transport = try! HTTP2ClientTransport.TransportServices.http2NIOTS(
             target: .dns(host: host, port: port),
-            transportSecurity: host == Bundle.main.apiHostLocal ? .plaintext : .tls
+            transportSecurity: host == Bundle.main.apiHostLocal ? .plaintext : .tls,
+            config: .defaults(configure: { config in
+                config.connection.keepalive = HTTP2ClientTransport.Config.Keepalive(
+                    time: .seconds(30),
+                    timeout: .seconds(20),
+                    allowWithoutCalls: true
+                )
+            })
         )
         return GRPCClient(transport: transport, interceptors: makeInterceptors())
     }

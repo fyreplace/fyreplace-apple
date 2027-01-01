@@ -10,7 +10,7 @@ class DraftsViewModel: ViewModel {
     @Published
     private(set) var isLoading = false
 
-    private lazy var draftLister = ItemLister<FPPost, FPPosts, FPPostService.Client<HTTP2ClientTransport.Posix>>(
+    private lazy var draftLister = ItemLister<FPPost, FPPosts, FPPostService.Client<HTTP2ClientTransport.TransportServices>>(
         delegatingTo: delegate,
         using: postService,
         forward: false,
