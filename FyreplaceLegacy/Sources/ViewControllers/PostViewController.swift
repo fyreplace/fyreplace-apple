@@ -312,6 +312,10 @@ extension PostViewController {
     override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
         if isCommentHighlighted(at: indexPath.row) {
             vm.acknowledgeComment(at: indexPath.row)
+
+            if let comment = vm.comment(at: indexPath.row) {
+                deleteUserNotification(forComment: comment, postId: vm.post.id)
+            }
         }
 
         guard shouldScrollToComment else { return }

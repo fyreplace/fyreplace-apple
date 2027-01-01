@@ -31,6 +31,17 @@ func deleteUserNotifications(where predicate: @escaping (UNNotificationRequest) 
     }
 }
 
+func deleteUserNotification(forComment comment: FPComment, postId: Data) {
+    deleteUserNotifications { request in
+        guard let serializedComment = request.content.userInfo["comment"],
+            let nComment = try? FPComment(jsonUTF8Data: .init(jsonObject: serializedComment)),
+            let postIdString = request.content.userInfo["postId"] as? String,
+            let nPostId = Data(base64ShortString: postIdString)
+        else { return false }
+        return nComment.id == comment.id && nPostId == postId
+    }
+}
+
 func makeUserNotificationContent(comment: FPComment, postId: Data, info: [AnyHashable: Any]) -> UNMutableNotificationContent {
     let content = UNMutableNotificationContent()
     content.title = comment.author.username
